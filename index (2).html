@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F3FF">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Лабораторія">
+<title>Телефон-лабораторія</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Спільний стиль (палітра з робіт учнів) ===== */
+:root{
+  --bg:#F3F3FF; --surface:#DCD9FF; --soft:#EEECFF; --ink:#25243A; --primary:#7C5BDB;
+  --white:#FFFFFF; --muted:#6B6984; --good:#299B72; --loud:#D9454B;
+  --line:rgba(37,36,58,.10); --shadow:0 18px 45px rgba(55,43,105,.10);
+  --nav-h:66px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  background:radial-gradient(circle at 10% 0%, rgba(220,217,255,.75), transparent 32rem), var(--bg);
+  font-family:"Manrope","Segoe UI",system-ui,-apple-system,sans-serif; font-size:16px; line-height:1.5;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom,0px));
+}
+button,input{font:inherit}
+a{color:inherit}
+.app{width:min(100%,720px);margin:0 auto}
+.view[hidden]{display:none!important}
+
+header.page{text-align:center;margin:10px 0 20px}
+.eyebrow{color:var(--primary);font-size:.74rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+h1{margin:8px 0 6px;font-size:clamp(1.9rem,7vw,2.7rem);line-height:1.1;letter-spacing:-.02em}
+h2{margin:0 0 12px;font-size:1.08rem}
+.subtitle{margin:0;color:var(--muted);font-size:.98rem}
+
+.panel{background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:clamp(14px,3vw,26px);box-shadow:var(--shadow)}
+.panel + .panel{margin-top:16px}
+
+.btn{min-height:52px;border:0;border-radius:15px;padding:13px 16px;font-weight:800;cursor:pointer;transition:transform .15s,opacity .15s;touch-action:manipulation}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{color:#fff;background:var(--primary);box-shadow:0 8px 18px rgba(124,91,219,.22)}
+.btn-secondary{color:var(--ink);background:var(--surface)}
+.btn:focus-visible,.tab:focus-visible,.mode-card:focus-visible,input:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.controls{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+
+.reading{display:flex;justify-content:center;align-items:baseline;gap:7px;margin:20px 0 4px}
+.reading strong{font-size:clamp(3.2rem,13vw,4.6rem);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.reading span{font-size:1.2rem;font-weight:800;color:var(--muted)}
+.status{text-align:center;min-height:26px;color:var(--muted);font-weight:800;margin-bottom:16px}
+.status.good{color:var(--good)}
+.status.big{font-size:1.6rem;color:var(--primary)}
+
+.hint{margin:16px 0 0;padding:13px 15px;border-radius:16px;background:var(--bg);color:var(--muted);font-size:.85rem;line-height:1.55;border-left:3px solid var(--primary)}
+.hint strong{color:var(--ink)}
+.how{margin-top:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.step{padding:12px;background:var(--bg);border-radius:15px;font-size:.8rem;line-height:1.45;color:var(--muted);border:1px solid var(--line)}
+.step b{display:grid;place-items:center;width:25px;height:25px;margin-bottom:8px;border-radius:8px;color:#fff;background:var(--primary)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 16px}
+.tile{padding:12px;border-radius:15px;background:var(--bg);text-align:center;border:1px solid var(--line);color:var(--muted);font-size:.8rem;font-weight:700}
+.tile b{display:block;margin-top:3px;font-size:1.2rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.foot{text-align:center;margin:16px 0 0;color:var(--muted);font-size:.74rem}
+
+/* ===== Головна ===== */
+.home-hero{text-align:center;padding:10px 0 6px}
+.home-hero h1{font-size:clamp(2.1rem,9vw,3.1rem)}
+.mode-list{display:grid;gap:12px;margin-top:18px}
+.mode-card{display:flex;align-items:center;gap:14px;text-decoration:none;background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:22px;padding:16px;box-shadow:var(--shadow);transition:transform .15s}
+.mode-card:active{transform:scale(.99)}
+.mode-ico{flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#eeecff,#DCD9FF)}
+.mode-ico svg{width:30px;height:30px;stroke:var(--primary);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mode-card b{display:block;font-size:1.12rem}
+.mode-card span{display:block;color:var(--muted);font-size:.86rem;line-height:1.4}
+.mode-card em{display:inline-block;margin-top:6px;font-style:normal;font-size:.72rem;font-weight:800;color:var(--primary);background:var(--bg);border-radius:999px;padding:3px 10px}
+.mode-card .arrow{margin-left:auto;color:var(--primary);font-weight:800;font-size:1.3rem}
+.about-link{display:block;text-align:center;margin-top:16px;color:var(--primary);font-weight:800}
+
+/* ===== Нижнє меню ===== */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar nav{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;text-decoration:none;color:var(--muted);font-size:.7rem;font-weight:800}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"]{color:var(--primary);background:var(--surface)}
+
+/* ===== Рівень і кутомір ===== */
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:6px;border-radius:17px;background:var(--surface);margin-bottom:18px}
+.mode-btn{border:0;border-radius:12px;padding:12px 8px;color:var(--ink);background:transparent;font-weight:800;cursor:pointer;transition:.2s ease}
+.mode-btn.active{color:#fff;background:var(--primary);box-shadow:0 6px 16px rgba(124,91,219,.25)}
+.instrument{position:relative;min-height:240px;display:grid;place-items:center;overflow:hidden;border-radius:22px;padding:18px 18px 36px;background:linear-gradient(145deg,#eeecff,#DCD9FF);border:1px solid rgba(124,91,219,.12)}
+.level-frame{position:relative;z-index:1;width:min(100%,460px);height:130px;border:8px solid #fff;border-radius:70px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.35));box-shadow:inset 0 3px 12px rgba(37,36,58,.10),0 10px 22px rgba(37,36,58,.08);overflow:hidden}
+.level-frame::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:2px;transform:translateX(-50%);background:rgba(37,36,58,.15)}
+.level-frame::after{content:"";position:absolute;left:12px;right:12px;top:50%;height:2px;transform:translateY(-50%);background:rgba(37,36,58,.10)}
+.level-frame .ring{position:absolute;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%);border:2px dashed rgba(37,36,58,.18);border-radius:50%}
+.bubble{position:absolute;z-index:2;left:50%;top:50%;width:56px;height:56px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 28%,#fff 0 9%,#b9a8ff 28%,#7C5BDB 76%);border:4px solid rgba(255,255,255,.95);box-shadow:0 5px 15px rgba(76,53,150,.3);transition:left .12s ease-out,top .12s ease-out}
+.instrument.is-level .bubble{background:radial-gradient(circle at 35% 28%,#fff 0 9%,#9be0c5 28%,#299B72 76%)}
+.protractor{display:none;width:min(100%,360px);position:relative;z-index:1}
+.protractor svg{width:100%;height:auto;display:block}
+.mode-angle .level-frame{display:none}
+.mode-angle .protractor{display:block}
+.needle{transition:transform .12s ease-out}
+.instrument.is-level .needle line{stroke:var(--good)}
+.instrument-label{position:absolute;z-index:3;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font-size:.75rem;font-weight:700;padding:0 10px}
+
+/* ===== Стрибкомір ===== */
+.jump-hero{position:relative;display:grid;place-items:center;gap:10px;padding:24px;border-radius:22px;background:linear-gradient(145deg,#eeecff,#DCD9FF);border:1px solid rgba(124,91,219,.12)}
+.orb{width:110px;height:110px;border:5px solid #fff;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#fff,#e1d9ff 55%,#bba8f2);box-shadow:0 8px 20px #7561b52b,0 0 0 14px #ffffff30,0 0 0 30px #ffffff20}
+.orb svg{width:56px;stroke:var(--primary);fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.flying .orb{animation:bounce .55s infinite alternate}
+@keyframes bounce{to{transform:translateY(-18px)}}
+.chip{font-size:.75rem;font-weight:800;color:var(--primary);background:rgba(255,255,255,.7);border-radius:999px;padding:4px 12px}
+.result-label{text-align:center;margin-top:18px;font-size:.7rem;letter-spacing:.15em;font-weight:800;color:var(--primary)}
+.result-label + .reading{margin-top:6px}
+.save{display:flex;gap:8px;margin:0 0 8px}
+.save input{min-width:0;flex:1;font-size:16px;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);color:var(--ink)}
+.db-status{font-size:.78rem;color:var(--muted);margin:0 0 10px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.9rem;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:11px 12px}
+th{background:var(--surface);font-size:.8rem}
+td{background:var(--bg);overflow-wrap:anywhere}
+tbody tr:nth-child(even) td{background:#E9E6FF}
+th:last-child,td:last-child{text-align:right}
+td:last-child{color:var(--primary);font-weight:800;white-space:nowrap}
+td:first-child,th:first-child{width:42px}
+
+/* ===== Шумомір ===== */
+.meter{text-align:center;padding:22px 16px;border-radius:22px;border:3px solid transparent;background:linear-gradient(145deg,#eeecff,#DCD9FF);transition:border-color .3s}
+.meter.q{border-color:var(--good)}.meter.n{border-color:var(--primary)}.meter.l{border-color:var(--loud)}
+.meter .reading{margin:6px 0 0}
+.zone{display:inline-block;margin-top:12px;padding:6px 16px;border-radius:999px;font-weight:800;background:#fff}
+.meter.q .zone{color:var(--good)}.meter.n .zone{color:var(--primary)}.meter.l .zone{color:var(--loud)}
+.tip{margin:10px auto 0;max-width:34ch;font-size:.92rem;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.row h2{margin:0}
+.cap{font-size:.8rem;color:var(--muted)}
+canvas{display:block;width:100%;height:170px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.err{margin:12px 0 0;padding:12px 14px;border-radius:14px;border:2px solid var(--loud);font-size:.88rem;background:#fff}
+.zones{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px;font-size:.92rem}
+.zones li{display:flex;gap:10px;align-items:baseline}
+.zones i{flex:none;width:12px;height:12px;border-radius:4px;transform:translateY(1px)}
+.scale{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.scale span{font-size:.78rem;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+
+/* ===== Про додаток ===== */
+.about p{margin:0 0 10px;color:var(--muted)}
+.about ul{margin:0 0 6px;padding-left:20px;color:var(--muted)}
+.about li + li{margin-top:6px}
+.about li b{color:var(--ink)}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.team div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.85rem;color:var(--muted)}
+.team b{display:block;color:var(--ink);font-size:.95rem}
+
+@media (max-width:600px){
+  .steps{grid-template-columns:1fr;gap:7px}
+  .step{display:flex;align-items:center;gap:10px;padding:10px 11px}
+  .step b{flex:0 0 25px;margin:0}
+  .instrument{min-height:200px}
+  .level-frame{height:104px;border-width:7px}
+  .bubble{width:44px;height:44px}
+  .level-frame .ring{width:56px;height:56px}
+  .btn{min-height:48px;font-size:.92rem}
+  .team{grid-template-columns:1fr}
+}
+@media (max-width:360px){.save{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.flying .orb{animation:none}.bubble,.needle{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+
+<!-- ================= ГОЛОВНА ================= -->
+<section class="view" id="view-home">
+  <div class="home-hero">
+    <div class="eyebrow">Фізика в кишені</div>
+    <h1>Телефон-лабораторія</h1>
+    <p class="subtitle">Перетвори телефон на фізичні прилади. Обери режим:</p>
+  </div>
+  <div class="mode-list">
+    <a class="mode-card" href="#level">
+      <div class="mode-ico"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="4"/><circle cx="12" cy="12" r="2"/></svg></div>
+      <div><b>Рівень і кутомір</b><span>Перевір, чи рівна полиця, і виміряй кут нахилу поверхні.</span><em>Гіроскоп і акселерометр</em></div>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="mode-card" href="#jump">
+      <div class="mode-ico"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6M5 21h14"/></svg></div>
+      <div><b>Стрибкомір</b><span>Стрибни з телефоном у руці й дізнайся висоту стрибка.</span><em>Акселерометр</em></div>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="mode-card" href="#noise">
+      <div class="mode-ico"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
+      <div><b>Шумомір</b><span>Дізнайся, наскільки гучно навколо і чи можна тут вчитися.</span><em>Мікрофон</em></div>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+  </div>
+  <a class="about-link" href="#about">Про додаток і команду →</a>
+</section>
+
+<!-- ================= РІВЕНЬ І КУТОМІР ================= -->
+<section class="view" id="view-level" hidden>
+  <header class="page">
+    <div class="eyebrow">Режим 1</div>
+    <h1>Рівень і кутомір</h1>
+    <p class="subtitle">Перевір нахил поверхні за допомогою телефона</p>
+  </header>
+  <div class="panel">
+    <div class="mode-switch" role="tablist" aria-label="Режим вимірювання">
+      <button class="mode-btn active" id="l-levelMode" role="tab" aria-selected="true">Рівень</button>
+      <button class="mode-btn" id="l-angleMode" role="tab" aria-selected="false">Кутомір</button>
+    </div>
+
+    <div class="instrument" id="l-instrument">
+      <div class="level-frame"><div class="ring"></div><div class="bubble" id="l-bubble"></div></div>
+      <div class="protractor">
+        <svg viewBox="0 0 240 150" aria-hidden="true">
+          <path d="M150 130 A120 120 0 0 0 30 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" transform="translate(0,0)"/>
+          <line x1="20" y1="130" x2="225" y2="130" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+          <g id="l-ticks" stroke="#77758E" stroke-width="1.5"></g>
+          <g class="needle" id="l-needle" style="transform-origin:30px 130px">
+            <line x1="30" y1="130" x2="200" y2="130" stroke="#7C5BDB" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <circle cx="30" cy="130" r="9" fill="#7C5BDB" stroke="#fff" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="instrument-label" id="l-label">Поклади телефон плазом на поверхню</div>
+    </div>
+
+    <div class="reading"><strong id="l-main">—</strong><span>°</span></div>
+    <div class="status" id="l-status">Натисни «Почати», щоб увімкнути датчики</div>
+
+    <div class="tiles" id="l-axis">
+      <div class="tile">Нахил ліворуч / праворуч<b id="l-gamma">—°</b></div>
+      <div class="tile">Нахил уперед / назад<b id="l-beta">—°</b></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="l-start">Почати</button>
+      <button class="btn btn-secondary" id="l-zero">Обнулити</button>
+    </div>
+
+    <div class="hint" id="l-hint"><strong>Режим рівня:</strong> поклади телефон екраном догори. Бульбашка, як у справжньому рівні, тікає до вищого боку.</div>
+
+    <div class="how">
+      <h2>Як міряти</h2>
+      <div class="steps">
+        <div class="step"><b>1</b><span>Поклади телефон на поверхню або постав його на довге ребро.</span></div>
+        <div class="step"><b>2</b><span>Натисни «Почати» та дозволь доступ до датчиків.</span></div>
+        <div class="step"><b>3</b><span>Дивись на кут і бульбашку. Зелене означає, що рівно.</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Порада: зніми чохол, якщо через нього телефон лежить нерівно. Показники залежать від точності датчиків.</p>
+</section>
+
+<!-- ================= СТРИБКОМІР ================= -->
+<section class="view" id="view-jump" hidden>
+  <header class="page">
+    <div class="eyebrow">Режим 2</div>
+    <h1>Стрибкомір</h1>
+    <p class="subtitle">Вимірюй висоту стрибка за допомогою телефона</p>
+  </header>
+  <div class="panel">
+    <div class="jump-hero" id="j-hero">
+      <div class="orb"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 65V15M23 32L40 15l17 17M20 67h40"/></svg></div>
+      <span class="chip">Датчик: акселерометр</span>
+    </div>
+
+    <div class="result-label">ВИСОТА СТРИБКА</div>
+    <div class="reading" aria-live="polite"><strong id="j-height">—</strong><span>см</span></div>
+    <div class="status" id="j-status" aria-live="polite">Натисни «Почати», щоб увімкнути датчики</div>
+
+    <div class="tiles">
+      <div class="tile">Час польоту<b id="j-flight">— с</b></div>
+      <div class="tile">Прискорення<b id="j-acc">— м/с²</b></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="j-start">Почати</button>
+      <button class="btn btn-secondary" id="j-reset">Обнулити</button>
+    </div>
+
+    <div class="hint"><strong>Безпека:</strong> тримай телефон міцно біля тулуба. Стрибай на рівній неслизькій поверхні, не підкидай телефон.</div>
+
+    <div class="how">
+      <h2>Як міряти</h2>
+      <div class="steps">
+        <div class="step"><b>1</b><span>Натисни «Почати» та дозволь доступ до датчиків.</span></div>
+        <div class="step"><b>2</b><span>Стій нерухомо до напису «СТРИБАЙ!», потім стрибни.</span></div>
+        <div class="step"><b>3</b><span>Переглянь результат і збережи свій рекорд.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Таблиця рекордів</h2>
+    <div class="save">
+      <input id="j-name" autocomplete="nickname" maxlength="40" placeholder="Твоє ім’я" aria-label="Твоє ім’я">
+      <button class="btn btn-primary" id="j-save" disabled>Зберегти</button>
+    </div>
+    <p class="db-status" id="j-db" role="status">Рекорди зберігаються на цьому телефоні.</p>
+    <div class="table-wrap"><table><thead><tr><th>№</th><th>Ім’я</th><th>Висота</th></tr></thead><tbody id="j-records"></tbody></table></div>
+  </div>
+  <p class="foot">Висота рахується за часом польоту: h = g·t² / 8. Показники залежать від точності датчиків.</p>
+</section>
+
+<!-- ================= ШУМОМІР ================= -->
+<section class="view" id="view-noise" hidden>
+  <header class="page">
+    <div class="eyebrow">Режим 3</div>
+    <h1>Шумомір</h1>
+    <p class="subtitle">Чи можна тут спокійно вчитися?</p>
+  </header>
+  <div class="panel">
+    <div id="n-meter" class="meter" aria-live="polite">
+      <div class="reading"><strong id="n-db">—</strong><span>дБ</span></div>
+      <div id="n-zone" class="zone">Очікування</div>
+      <p id="n-tip" class="tip">Натисни «Почати вимірювання» й дозволь доступ до мікрофона. Звук ніде не записується.</p>
+    </div>
+    <div class="controls" style="grid-template-columns:1fr;margin-top:14px">
+      <button id="n-btn" class="btn btn-primary">Почати вимірювання</button>
+    </div>
+    <p id="n-err" class="err" hidden></p>
+  </div>
+
+  <div class="panel">
+    <div class="row"><h2>Останні 10 секунд</h2><span id="n-peak" class="cap">макс. — дБ</span></div>
+    <canvas id="n-chart" aria-label="Графік гучності за останні 10 секунд"></canvas>
+  </div>
+
+  <div class="panel">
+    <h2>Зони гучності</h2>
+    <ul class="zones">
+      <li><i style="background:var(--good)"></i><span><b>Тихо</b>, до 45 дБ: найкраще для навчання</span></li>
+      <li><i style="background:var(--primary)"></i><span><b>Нормально</b>, 45–65 дБ: вчитися можна</span></li>
+      <li><i style="background:var(--loud)"></i><span><b>Занадто гучно</b>, понад 65 дБ: важко зосередитися</span></li>
+    </ul>
+    <div class="scale"><span>шепіт ≈ 30 дБ</span><span>тиха кімната ≈ 40 дБ</span><span>розмова ≈ 60 дБ</span><span>шкільна перерва ≈ 80 дБ</span></div>
+    <p class="cap">Значення приблизні: мікрофон телефона — не лабораторний прилад. Кожні +10 дБ ми чуємо як звук приблизно вдвічі гучніший.</p>
+  </div>
+</section>
+
+<!-- ================= ПРО ДОДАТОК ================= -->
+<section class="view" id="view-about" hidden>
+  <header class="page">
+    <div class="eyebrow">Про додаток</div>
+    <h1>Телефон-лабораторія</h1>
+    <p class="subtitle">Веб-додаток для дому й уроків фізики</p>
+  </header>
+  <div class="panel about">
+    <h2>Що вміє</h2>
+    <ul>
+      <li><b>Рівень і кутомір</b> — телефон відчуває напрямок сили тяжіння й за ним визначає свій нахил.</li>
+      <li><b>Стрибкомір</b> — у польоті акселерометр показує майже нуль; за часом польоту t рахуємо висоту h = g·t²/8.</li>
+      <li><b>Шумомір</b> — мікрофон вимірює гучність, а додаток переводить її в приблизні децибели.</li>
+    </ul>
+  </div>
+  <div class="panel about">
+    <h2>Якщо датчик не працює</h2>
+    <ul>
+      <li>Відкривай додаток за посиланням <b>https://</b> — без захищеного з’єднання браузер не дає доступу до датчиків і мікрофона.</li>
+      <li>Коли браузер питає дозвіл — натисни «Дозволити». На iPhone дозвіл з’являється після кнопки «Почати».</li>
+      <li>Якщо відмовився випадково: на iPhone — Параметри → Safari → «Рух і орієнтація» / «Мікрофон»; на Android — значок замка біля адреси → Дозволи.</li>
+      <li>На комп’ютері датчиків руху зазвичай немає — відкрий додаток на телефоні.</li>
+      <li>Щоб додати на головний екран: iPhone — «Поділитися» → «На початковий екран»; Android — меню ⋮ → «Додати на головний екран».</li>
+    </ul>
+  </div>
+  <div class="panel about">
+    <h2>Команда</h2>
+    <div class="team">
+      <div><b>Дамір</b>Програміст · Рівень і кутомір, головне меню</div>
+      <div><b>Аліса</b>Дизайнер · Рівень, стиль додатка</div>
+      <div><b>Макар</b>Програміст · Стрибкомір, «Про додаток»</div>
+      <div><b>Даша</b>Дизайнер · Стрибкомір, іконка й головна</div>
+      <div><b>Домініка</b>Програмістка · Шумомір, публікація</div>
+      <div><b>Марина</b>Дизайнерка · Шумомір, презентація</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= НИЖНЄ МЕНЮ ================= -->
+<div class="tabbar">
+  <nav aria-label="Режими">
+    <a class="tab" href="#home" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Головна</a>
+    <a class="tab" href="#level" data-view="level"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="4"/><circle cx="12" cy="12" r="2"/></svg>Рівень</a>
+    <a class="tab" href="#jump" data-view="jump"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg>Стрибок</a>
+    <a class="tab" href="#noise" data-view="noise"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Шум</a>
+  </nav>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const round1 = n => Math.round(n * 10) / 10;
+
+/* ===================== РІВЕНЬ І КУТОМІР (Дамір + Аліса) ===================== */
+const Level = (() => {
+  const instrument = $('l-instrument'), bubble = $('l-bubble'), needle = $('l-needle');
+  const mainAngle = $('l-main'), statusText = $('l-status');
+  const startBtn = $('l-start'), zeroBtn = $('l-zero');
+  const levelBtn = $('l-levelMode'), angleBtn = $('l-angleMode');
+
+  let mode = 'level', listening = false, noDataTimer = 0;
+  let rawBeta = 0, rawGamma = 0, zeroBeta = 0, zeroGamma = 0, hasOri = false;
+  let ax = 0, ay = 0, az = 0, hasMot = false, zeroAngle = 0;
+
+  // Поділки транспортира: кожні 10°
+  const ticks = $('l-ticks');
+  for (let d = 0; d <= 90; d += 10) {
+    const r = d * Math.PI / 180, long = d % 30 === 0;
+    const x1 = 30 + 120 * Math.cos(r), y1 = 130 - 120 * Math.sin(r);
+    const x2 = 30 + (long ? 100 : 108) * Math.cos(r), y2 = 130 - (long ? 100 : 108) * Math.sin(r);
+    ticks.insertAdjacentHTML('beforeend', `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+    if (long) ticks.insertAdjacentHTML('beforeend',
+      `<text x="${30 + 84 * Math.cos(r)}" y="${(d ? 134 : 120) - 84 * Math.sin(r)}" font-size="11" font-weight="700" fill="#77758E" stroke="none" text-anchor="middle">${d}°</text>`);
+  }
+
+  function setMode(next) {
+    mode = next;
+    instrument.classList.toggle('mode-angle', mode === 'angle');
+    levelBtn.classList.toggle('active', mode === 'level');
+    angleBtn.classList.toggle('active', mode === 'angle');
+    levelBtn.setAttribute('aria-selected', String(mode === 'level'));
+    angleBtn.setAttribute('aria-selected', String(mode === 'angle'));
+    $('l-axis').style.display = mode === 'level' ? 'grid' : 'none';
+    $('l-label').textContent = mode === 'level'
+      ? 'Поклади телефон плазом на поверхню'
+      : 'Постав телефон на довге ребро, екраном до себе';
+    $('l-hint').innerHTML = mode === 'level'
+      ? '<strong>Режим рівня:</strong> поклади телефон екраном догори. Бульбашка, як у справжньому рівні, тікає до вищого боку.'
+      : '<strong>Режим кутоміра:</strong> постав телефон боком (на довге ребро) на поверхню. Число — це кут нахилу поверхні від горизонталі, від 0° до 90°.';
+    render();
+  }
+
+  function onOrientation(e) {
+    if (e.beta === null || e.gamma === null) return;
+    rawBeta = e.beta; rawGamma = e.gamma; hasOri = true;
+    if (mode === 'level') render();
+  }
+
+  function onMotion(e) {
+    const a = e.accelerationIncludingGravity;
+    if (!a || ![a.x, a.y, a.z].every(Number.isFinite)) return;
+    // Згладжування, щоб число не «стрибало»
+    if (!hasMot) { ax = a.x; ay = a.y; az = a.z; }
+    else { ax += .2 * (a.x - ax); ay += .2 * (a.y - ay); az += .2 * (a.z - az); }
+    hasMot = true;
+    if (mode === 'angle') render();
+  }
+
+  // Кут поверхні для телефона, що стоїть на ребрі: 0° — ребро лежить горизонтально
+  function edgeAngle() {
+    const theta = Math.atan2(ax, ay) * 180 / Math.PI;
+    return Math.abs(Math.abs(theta) - 90);
+  }
+
+  function render() {
+    if (mode === 'level') {
+      if (!hasOri) return;
+      const beta = rawBeta - zeroBeta, gamma = rawGamma - zeroGamma;
+      $('l-gamma').textContent = round1(gamma) + '°';
+      $('l-beta').textContent = round1(beta) + '°';
+      // Бульбашка рухається до вищого боку
+      bubble.style.left = clamp(50 - clamp(gamma, -90, 90) * 1.15, 8, 92) + '%';
+      bubble.style.top = clamp(50 - clamp(beta, -180, 180) * 1.15, 8, 92) + '%';
+      update(Math.hypot(beta, gamma), 'Є нахил — вирівняй поверхню');
+    } else {
+      if (!hasMot) return;
+      const planar = Math.hypot(ax, ay), total = Math.hypot(ax, ay, az);
+      if (planar < total * 0.6) {
+        mainAngle.textContent = '—';
+        instrument.classList.remove('is-level');
+        statusText.classList.remove('good');
+        statusText.textContent = 'Постав телефон вертикально на ребро';
+        return;
+      }
+      const angle = clamp(Math.abs(edgeAngle() - zeroAngle), 0, 90);
+      needle.style.transform = `rotate(${-angle}deg)`;
+      update(angle, 'Кут нахилу поверхні');
+    }
+  }
+
+  function update(value, notLevelText) {
+    const isLevel = value <= 1.5;
+    mainAngle.textContent = round1(value);
+    instrument.classList.toggle('is-level', isLevel);
+    statusText.classList.toggle('good', isLevel);
+    statusText.textContent = isLevel ? '✓ РІВНО!' : notLevelText;
+  }
+
+  async function start() {
+    if (listening) { stop(); return; }
+    if (!window.isSecureContext) { statusText.textContent = 'Потрібне захищене з’єднання: відкрий сторінку за https-посиланням.'; return; }
+    if (!('DeviceOrientationEvent' in window)) { statusText.textContent = 'Цей браузер не підтримує датчики орієнтації'; return; }
+    try {
+      // iPhone: дозвіл можна просити лише після натискання кнопки
+      const asks = [];
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') asks.push(DeviceOrientationEvent.requestPermission());
+      if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') asks.push(DeviceMotionEvent.requestPermission());
+      const answers = await Promise.all(asks);
+      if (answers.some(a => a !== 'granted')) { statusText.textContent = 'Доступ до датчиків не надано'; return; }
+      window.addEventListener('deviceorientation', onOrientation);
+      window.addEventListener('devicemotion', onMotion);
+      listening = true;
+      startBtn.textContent = 'Зупинити';
+      statusText.classList.remove('good');
+      statusText.textContent = 'Датчики активні — поклади телефон на поверхню';
+      clearTimeout(noDataTimer);
+      noDataTimer = setTimeout(() => {
+        if (listening && !hasOri && !hasMot) statusText.textContent = 'Немає даних датчиків. Відкрий додаток на телефоні.';
+      }, 2500);
+    } catch (e) {
+      statusText.textContent = 'Не вдалося отримати доступ. Спробуй відкрити сторінку через HTTPS.';
+    }
+  }
+
+  function stop() {
+    window.removeEventListener('deviceorientation', onOrientation);
+    window.removeEventListener('devicemotion', onMotion);
+    clearTimeout(noDataTimer);
+    listening = false; hasOri = false; hasMot = false;
+    startBtn.textContent = 'Почати';
+    statusText.classList.remove('good');
+    statusText.textContent = 'Натисни «Почати», щоб увімкнути датчики';
+    mainAngle.textContent = '—';
+    instrument.classList.remove('is-level');
+  }
+
+  function resetZero() {
+    if (mode === 'level' ? !hasOri : !hasMot) { statusText.textContent = 'Спочатку натисни «Почати»'; return; }
+    if (mode === 'level') { zeroBeta = rawBeta; zeroGamma = rawGamma; }
+    else zeroAngle = edgeAngle();
+    render();
+    statusText.classList.remove('good');
+    statusText.textContent = 'Нове нульове положення встановлено';
+  }
+
+  startBtn.addEventListener('click', start);
+  zeroBtn.addEventListener('click', resetZero);
+  levelBtn.addEventListener('click', () => setMode('level'));
+  angleBtn.addEventListener('click', () => setMode('angle'));
+  return { stop: () => { if (listening) stop(); } };
+})();
+
+/* ===================== СТРИБКОМІР (Макар + Даша) ===================== */
+const Jump = (() => {
+  const el = id => $('j-' + id);
+  const STORE = 'phonelab-jumps';
+  let state = 'idle', result = null, low = null, landing = null, stable = null, last = 0;
+  let timer, readyTimer, token = 0, lastPaint = 0, saving = false, remote = null;
+  let records = [];
+  try { records = JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { records = []; }
+
+  function renderTable() {
+    const body = el('records');
+    body.replaceChildren();
+    if (!records.length) {
+      const tr = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = 3; td.textContent = 'Поки що немає рекордів';
+      td.style.cssText = 'text-align:center;color:var(--muted);font-weight:600';
+      tr.append(td); body.append(tr); return;
+    }
+    records.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      [i + 1, r.name, Number(r.height).toFixed(1) + ' см'].forEach(v => {
+        const td = document.createElement('td'); td.textContent = v; tr.append(td);
+      });
+      body.append(tr);
+    });
+  }
+  renderTable();
+
+  function stopListening() {
+    el('status').classList.remove('big');
+    window.removeEventListener('devicemotion', motion);
+    clearTimeout(timer); clearTimeout(readyTimer);
+    el('hero').classList.remove('flying');
+    el('start').disabled = false;
+    state = 'idle';
+  }
+  function fail(msg) { stopListening(); el('status').textContent = msg; }
+  function reset() {
+    token++; stopListening();
+    result = null; low = landing = stable = null; last = 0;
+    el('height').textContent = '—'; el('flight').textContent = '— с'; el('acc').textContent = '— м/с²';
+    el('save').disabled = true;
+    el('status').textContent = 'Натисни «Почати», щоб увімкнути датчики';
+  }
+
+  async function start() {
+    reset();
+    const run = token;
+    el('start').disabled = true;
+    try {
+      if (!window.isSecureContext) throw Error('Потрібне захищене з’єднання HTTPS.');
+      if (!window.DeviceMotionEvent) throw Error('Цей пристрій не підтримує датчики руху.');
+      if (typeof DeviceMotionEvent.requestPermission === 'function' && await DeviceMotionEvent.requestPermission() !== 'granted')
+        throw Error('Доступ до датчиків не надано.');
+      if (run !== token) return;
+      state = 'calibrate';
+      el('status').textContent = 'Стій нерухомо приблизно секунду';
+      readyTimer = setTimeout(() => {
+        if (run !== token || state !== 'calibrate') return;
+        state = 'ready'; low = landing = null;
+        el('status').textContent = 'СТРИБАЙ!';
+        el('status').classList.add('big');
+        timer = setTimeout(() => fail(last ? 'Час очікування минув. Спробуй ще раз.' : 'Немає даних датчика. Відкрий сайт на телефоні та перевір дозволи.'), 5000);
+      }, 1000);
+      window.addEventListener('devicemotion', motion);
+    } catch (e) { if (run === token) fail(e.message); }
+  }
+
+  function motion(e) {
+    const a = e.accelerationIncludingGravity;
+    if (!a || ![a.x, a.y, a.z].every(Number.isFinite)) return;
+    const t = performance.now(), m = Math.hypot(a.x, a.y, a.z);
+    if (last && t - last > 250) {
+      if (state === 'flight') { fail('Перерва в даних датчика. Повтори стрибок.'); return; }
+      low = stable = null;
+    }
+    last = t;
+    if (t - lastPaint > 80) { el('acc').textContent = m.toFixed(1) + ' м/с²'; lastPaint = t; }
+    if (state === 'calibrate') return;
+    if (state === 'ready') {
+      if (!stable) { if (m >= 7 && m <= 13) stable = t; return; }
+      if (t - stable < 250) return;
+      if (m < 3.5) {                       // невагомість — телефон у польоті
+        low ??= t;
+        if (t - low >= 60) {
+          state = 'flight'; clearTimeout(timer);
+          el('hero').classList.add('flying');
+          el('status').classList.remove('big');
+          el('status').textContent = 'У польоті!';
+        }
+      } else low = null;
+      return;
+    }
+    if (state === 'flight') {
+      if (t - low > 1500) { fail('Не вдалося визначити приземлення.'); return; }
+      if (m > 7) {                         // удар приземлення
+        landing ??= t;
+        if (t - landing >= 35) {
+          const seconds = (landing - low) / 1000;
+          if (seconds < .18 || seconds > 1.5) { fail('Некоректний стрибок. Спробуй ще раз.'); return; }
+          result = 9.81 * seconds * seconds / 8 * 100;   // h = g·t²/8, у сантиметрах
+          stopListening();
+          el('height').textContent = result.toFixed(1);
+          el('flight').textContent = seconds.toFixed(3) + ' с';
+          el('status').textContent = 'Твій результат готовий — збережи його в таблиці!';
+          el('save').disabled = false;
+        }
+      } else landing = null;
+    }
+  }
+
+  async function save() {
+    if (result === null || saving) return;
+    const height = Math.round(result * 10) / 10, name = el('name').value.trim() || 'Гість';
+    saving = true; el('save').disabled = true;
+    try {
+      if (remote) {
+        await remote.save({ name, height, flight: Math.sqrt(height * 8 / 981) });
+        el('status').textContent = 'Результат збережено у спільній таблиці!';
+      } else {
+        records.push({ name, height });
+        records.sort((a, b) => b.height - a.height);
+        records = records.slice(0, 20);
+        try { localStorage.setItem(STORE, JSON.stringify(records)); } catch (e) {}
+        renderTable();
+        el('status').textContent = 'Результат збережено в таблиці рекордів!';
+      }
+      result = null;
+    } catch (e) {
+      el('status').textContent = 'Не вдалося зберегти. Перевір інтернет і повтори.';
+    } finally {
+      saving = false; el('save').disabled = result === null;
+    }
+  }
+
+  el('start').addEventListener('click', start);
+  el('reset').addEventListener('click', reset);
+  el('save').addEventListener('click', save);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && (state !== 'idle' || el('start').disabled)) { token++; fail('Вимірювання перервано. Спробуй ще раз.'); }
+  });
+
+  return {
+    stop: () => { if (state !== 'idle') reset(); },
+    // Викликається з блоку Firebase нижче, якщо базу налаштовано
+    useRemote(api) { remote = api; },
+    setRecords(items) { records = items; renderTable(); },
+    setDbStatus(text) { el('db').textContent = text; }
+  };
+})();
+window.Jump = Jump;
+
+/* ===================== ШУМОМІР (Домініка + Марина) ===================== */
+const Noise = (() => {
+  const QUIET = 45, LOUD = 65, MIN = 20, MAX = 100, WIN = 10000, OFFSET = 94;
+  const EMBED_MSG = 'Ця сторінка відкрита у вбудованому вікні, де браузер не дозволяє мікрофон. Відкрий додаток за власним https-посиланням (GitHub Pages) — тоді з’явиться запит дозволу.';
+  const START_TIP = 'Натисни «Почати вимірювання» й дозволь доступ до мікрофона. Звук ніде не записується.';
+  const els = { db: $('n-db'), zone: $('n-zone'), tip: $('n-tip'), meter: $('n-meter'), btn: $('n-btn'), err: $('n-err'), peak: $('n-peak') };
+  const canvas = $('n-chart'), g = canvas.getContext('2d');
+  const COLORS = { q: '#299B72', n: '#7C5BDB', l: '#D9454B', muted: '#6B6984' };
+  let ac = null, an = null, buf = null, stream = null, raf = 0, running = false, hist = [], smooth = null, lastPush = 0, lastUi = 0;
+
+  const ZONES = {
+    q: ['Тихо', 'Чудове місце, щоб зосередитися на навчанні.'],
+    n: ['Нормально', 'Вчитися можна. Для складних задач пошукай тихіше місце або навушники.'],
+    l: ['Занадто гучно', 'Тут важко зосередитися. Перейди в тихіше місце.']
+  };
+  const zoneOf = v => v < QUIET ? 'q' : v < LOUD ? 'n' : 'l';
+  const showErr = msg => { els.err.textContent = msg; els.err.hidden = false; };
+
+  async function start() {
+    els.err.hidden = true;
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+      return showErr('Браузер не дає доступу до мікрофона на цій сторінці. Відкрий її за https-посиланням у Safari або Chrome.');
+    const pp = document.permissionsPolicy || document.featurePolicy;
+    if (pp && pp.allowsFeature && !pp.allowsFeature('microphone')) return showErr(EMBED_MSG);
+    els.tip.textContent = 'Зачекай на запит дозволу на мікрофон…';
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ac = new AC(); ac.resume();          // iOS: створюємо одразу після натискання
+      const slow = setTimeout(() => showErr('Запит дозволу не з’явився? ' + EMBED_MSG), 6000);
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      } finally { clearTimeout(slow); }
+      els.err.hidden = true;
+      if (ac.state === 'suspended') await ac.resume();
+      const src = ac.createMediaStreamSource(stream);
+      an = ac.createAnalyser(); an.fftSize = 2048;
+      buf = new Float32Array(an.fftSize);
+      src.connect(an);
+      hist = []; smooth = null; running = true;
+      els.btn.textContent = 'Зупинити';
+      els.btn.classList.replace('btn-primary', 'btn-secondary');
+      raf = requestAnimationFrame(loop);
+    } catch (e) {
+      stop();
+      const n = e && e.name;
+      showErr(n === 'NotAllowedError' || n === 'SecurityError'
+        ? 'Доступ до мікрофона заблоковано. Дозволь мікрофон для цього сайту в налаштуваннях браузера (на iPhone: Параметри → Safari → Мікрофон) і натисни кнопку ще раз.'
+        : n === 'NotFoundError' ? 'На пристрої не знайдено мікрофона.'
+        : n === 'NotReadableError' ? 'Мікрофон зайнятий іншим застосунком (дзвінок, диктофон). Закрий його й спробуй ще раз.'
+        : 'Не вдалося увімкнути мікрофон: ' + (e && e.message || e));
+    }
+  }
+
+  function stop() {
+    running = false; cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (ac && ac.state !== 'closed') ac.close();
+    stream = ac = an = null;
+    els.btn.textContent = 'Почати вимірювання';
+    els.btn.classList.replace('btn-secondary', 'btn-primary');
+    els.tip.textContent = START_TIP;
+  }
+
+  function loop(now) {
+    if (!running) return;
+    an.getFloatTimeDomainData(buf);
+    let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+    const rms = Math.sqrt(sum / buf.length);
+    let db = 20 * Math.log10(Math.max(rms, 1e-8)) + OFFSET;   // dBFS → приблизні дБ
+    db = clamp(db, MIN, MAX);
+    smooth = smooth == null ? db : smooth + 0.12 * (db - smooth);
+    if (now - lastPush > 50) { hist.push({ t: now, v: smooth }); lastPush = now; }
+    while (hist.length && now - hist[0].t > WIN) hist.shift();
+    if (now - lastUi > 250) { lastUi = now; updateUi(); }
+    draw(now);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function updateUi() {
+    const z = zoneOf(smooth);
+    els.db.textContent = Math.round(smooth);
+    els.meter.className = 'meter ' + z;
+    els.zone.textContent = ZONES[z][0];
+    els.tip.textContent = ZONES[z][1];
+    els.peak.textContent = 'макс. ' + Math.round(hist.reduce((m, p) => Math.max(m, p.v), 0)) + ' дБ';
+  }
+
+  function draw(now) {
+    const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const y = v => h - (v - MIN) / (MAX - MIN) * h;
+    g.globalAlpha = .12;
+    [[MIN, QUIET, COLORS.q], [QUIET, LOUD, COLORS.n], [LOUD, MAX, COLORS.l]].forEach(([a, b, c]) => { g.fillStyle = c; g.fillRect(0, y(b), w, y(a) - y(b)); });
+    g.globalAlpha = 1;
+    g.font = '600 11px Manrope, sans-serif'; g.fillStyle = COLORS.muted; g.strokeStyle = COLORS.muted;
+    g.setLineDash([4, 4]); g.lineWidth = 1;
+    [QUIET, LOUD].forEach(v => { g.beginPath(); g.moveTo(0, y(v)); g.lineTo(w, y(v)); g.stroke(); g.fillText(v + ' дБ', 6, y(v) - 4); });
+    g.setLineDash([]);
+    if (hist.length < 2) return;
+    g.beginPath();
+    hist.forEach((p, i) => { const x = w - (now - p.t) / WIN * w; i ? g.lineTo(x, y(p.v)) : g.moveTo(x, y(p.v)); });
+    g.strokeStyle = COLORS.n; g.lineWidth = 2.5; g.lineJoin = 'round'; g.stroke();
+    const lastP = hist[hist.length - 1];
+    g.beginPath(); g.arc(w - 4, y(lastP.v), 4, 0, 7); g.fillStyle = COLORS[zoneOf(lastP.v)]; g.fill();
+  }
+
+  els.btn.addEventListener('click', () => running ? stop() : start());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state === 'suspended') ac.resume(); });
+  window.addEventListener('resize', () => { if (!running) draw(performance.now()); });
+
+  return { stop: () => { if (running) stop(); }, draw: () => draw(performance.now()) };
+})();
+
+/* ===================== НАВІГАЦІЯ (головне меню) ===================== */
+(() => {
+  const VIEWS = ['home', 'level', 'jump', 'noise', 'about'];
+  const MODES = { level: Level, jump: Jump, noise: Noise };
+  let current = null;
+  function route() {
+    const name = location.hash.slice(1);
+    const view = VIEWS.includes(name) ? name : 'home';
+    if (current && current !== view && MODES[current]) MODES[current].stop();   // вимикаємо датчики при виході
+    VIEWS.forEach(v => { $('view-' + v).hidden = v !== view; });
+    document.querySelectorAll('.tab').forEach(t => {
+      if (t.dataset.view === view) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    if (current !== null && current !== view) window.scrollTo(0, 0);
+    current = view;
+    if (view === 'noise') Noise.draw();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+
+<!-- ===================== СПІЛЬНА ТАБЛИЦЯ РЕКОРДІВ (необов'язково) =====================
+     Якщо вставити сюди налаштування Firebase, рекорди стрибків стануть спільними для всіх телефонів.
+     Поки тут YOUR_API_KEY — рекорди зберігаються на кожному телефоні окремо. -->
+<script type="module">
+const config = { apiKey: "YOUR_API_KEY", authDomain: "YOUR_PROJECT.firebaseapp.com", projectId: "YOUR_PROJECT", appId: "YOUR_APP_ID" };
+if (config.apiKey !== 'YOUR_API_KEY') {
+  window.Jump.setDbStatus('Підключення до спільної таблиці…');
+  try {
+    const [app, auth, fs] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(`https://www.gstatic.com/firebasejs/10.14.1/firebase-${n}.js`)));
+    const instance = app.initializeApp(config), a = auth.getAuth(instance), db = fs.getFirestore(instance);
+    await auth.signInAnonymously(a);
+    const jumps = fs.collection(db, 'jumps');
+    window.Jump.useRemote({ save: data => fs.addDoc(jumps, { ...data, uid: a.currentUser.uid, createdAt: fs.serverTimestamp() }) });
+    fs.onSnapshot(fs.query(jumps, fs.orderBy('height', 'desc'), fs.limit(100)),
+      snap => { window.Jump.setRecords(snap.docs.map(d => d.data())); window.Jump.setDbStatus('Спільна таблиця · 100 найкращих стрибків'); },
+      () => window.Jump.setDbStatus('Не вдалося завантажити спільну таблицю. Перевір налаштування бази.'));
+  } catch (e) {
+    window.Jump.setDbStatus('Спільна база недоступна — рекорди зберігаються на цьому телефоні.');
+  }
+}
+</script>
+</body>
+</html>
